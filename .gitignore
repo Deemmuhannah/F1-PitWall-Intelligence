@@ -24,3 +24,5 @@ model_comparison/
 
 # Builds the submission ZIP; kept locally only
 tests/build_package.py
+# Draws the report's Chapter 2 figures; kept locally only
+training/make_ch2_figures.py
