@@ -88,9 +88,3 @@ python tests/live_check.py
 | `POST /api/pace/lap`, `POST /api/pace/stint` | Lap-time predictions (X1) |
 | `POST /api/strategy/evaluate` | Race time for user-built strategies |
 | `POST /api/strategy/optimise` | Best strategy from the genetic algorithm |
-
-## Limitations
-
-- Dry races only.
-- LightGBM under-predicts tyre wear at Abu Dhabi, which was not in its training data.
-- The pit-stop time loss is an assumption (measured values are about 20–23 s).
