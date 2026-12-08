@@ -7,10 +7,10 @@ screen comes from a trained model and the final GA notebook's algorithm.
 - **Pit wall:** `/dashboard` — race simulation with live-style strategy calls (**PIT NOW** when the simulated lap
   reaches the GA's pit lap, pit-window and tyre-wear warnings, strategy-change alerts), Strategy Lab, Tyre
   Intelligence, Race Pace, Strategy Simulator, Track & Weather. The race is a **simulation on historical
-  2023–2025 inputs**, not a live feed; see `docs/FINAL_PLATFORM.md` for exactly how each call is computed.
+  2023–2025 inputs**, not a live feed.
 - **Team-specific strategy:** select a driver and the GA uses that team's and driver's historical data (qualifying
   pace and position, tyre wear vs the field, measured pit-stop loss) as inputs to the unchanged models; with no
-  driver it is the notebook's team-neutral strategy. Details and limitations: `docs/FINAL_PLATFORM.md`.
+  driver it is the notebook's team-neutral strategy. Limitations are listed at the end of this README.
 
 **Final model stack**
 
@@ -34,15 +34,10 @@ Each notebook runs on its own in Google Colab; the uploads it needs are listed i
 Changes to the original notebooks are tagged `f1-final-added` / `f1-final-modified` in the cell
 metadata. `training/build_final_notebooks.py` builds them from the original notebooks.
 
-**Documentation:** start with `docs/TECHNICAL_HANDOVER.md`, which covers the architecture, models,
-data, GA, results, installation and limitations. Then:
-- `docs/FINAL_TEST_REPORT.md`: acceptance tests; raw logs in `docs/test_logs/`.
-- `docs/architecture.png`: architecture diagram.
-- `docs/screenshots/`: screenshots of the dashboard.
-- `docs/FINAL_PLATFORM.md`: dashboard sections and change log.
-- `docs/PHASE1_AUDIT.md`, `docs/PHASE2_3_RESULTS.md`, `docs/PHASE5_X1_INTEGRATION.md`: model work.
+## Repository contents
 
-## Package contents (`F1_PitWall_Dashboard.zip`)
+This repository holds the code and the website. The project report, presentation, technical
+documentation and test logs are not included.
 
 | Path | Contents |
 |---|---|
@@ -50,14 +45,8 @@ data, GA, results, installation and limitations. Then:
 | `README.md`, `requirements*.txt`, `start.bat` / `start.ps1`, `Dockerfile`, `index.py` (Vercel entry point) | Setup and running |
 | `backend/` | FastAPI app, model packages (`remas/` LightGBM, `x1/` X1, `layan/` original XGBoost baseline), race data (45 CSVs) |
 | `frontend/` | Homepage (`landing.*`) and pit-wall dashboard (`index.html`, `app.js`, `race.js`, `assistant.js`, `styles.css`) |
-| `model_comparison/` | Final model comparison and evaluation notebook for the three objectives, and its exported result tables (`F1_Model_Comparison_Results.zip`, 15 CSVs) |
 | `training/` | Audit / phase / integration scripts, `results/`, `notebook_exports/` (X1 model ZIP and GA results ZIP exported by the notebooks), `build_final_notebooks.py` |
 | `tests/` | Platform, consistency, notebook-regression, HTML and live-site tests |
-| `docs/` | Technical handover, final test report (QA) and logs, phase reports, architecture diagram, screenshots |
-| `presentation/` | Final defense slides (`F1 PitWall Intelligence - FINAL DEFENSE.pptx`) |
-
-Not in the package (kept as backups on the development PC): the original notebooks before the
-updates, the superseded merged notebooks, and the previously separately trained X1.
 
 ## Installation and running
 
@@ -83,15 +72,15 @@ The first request after the server has been idle takes a few seconds while the m
 .\.venv\Scripts\python.exe tests\live_check.py             # against the live site (17 checks)
 ```
 
-**Status (29 Nov 2026)** — details in `docs/FINAL_TEST_REPORT.md`:
+**Status (29 Nov 2026):**
 
 | Check | Result |
 |---|---|
 | Three notebooks, fresh top-to-bottom run (Colab-like Linux environment) | 0 errors; original outputs reproduced |
-| Platform tests, Windows and Linux (run from this ZIP) | 9 PASS, 0 FAIL (Docker item tested separately) |
+| Platform tests, Windows and Linux (run from the project ZIP) | 9 PASS, 0 FAIL (Docker item tested separately) |
 | Consistency with the notebooks | 31/31 PASS (Windows) |
 | Live site | 17/17 PASS |
-| Docker image built from this ZIP and run | PASS (17/17 API checks against the container) |
+| Docker image built from the project ZIP and run | PASS (17/17 API checks against the container) |
 | Browser user journey, all 3 circuits, local, live and Docker | PASS |
 
 **Not tested:**
@@ -118,8 +107,6 @@ which model is better. The earlier table in the project brief (e.g. Jeddah "Medi
 4783.36 s") came from an older GA version.
 
 ## Architecture
-
-![Architecture](docs/architecture.png)
 
 ```
 frontend/ (HTML + Chart.js)  ──HTTP/JSON──▶  backend/app/main.py (FastAPI)
@@ -177,6 +164,6 @@ the original XGBoost baseline through the API (used by the tests to check the or
    - Dry races only.
 
 An earlier experiment trained on all three circuits, including Abu Dhabi, was **retired** and is not
-in this package, because Abu Dhabi would then no longer be an unseen test.
+in this repository, because Abu Dhabi would then no longer be an unseen test.
 
 This is a model-driven simulation and analysis tool, not a live telemetry feed.
