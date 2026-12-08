@@ -5,6 +5,8 @@ machine-learning models, and finds the best pit-stop strategy with a genetic alg
 
 **Live site:** https://f1-pitwall-intelligence.vercel.app
 
+![Homepage](screenshots/00_homepage.png)
+
 ## Features
 
 - **Homepage** (`/`): recommended strategies and how the models connect.
@@ -17,6 +19,24 @@ machine-learning models, and finds the best pit-stop strategy with a genetic alg
   historical data.
 
 The race is a simulation on historical 2023–2025 data, not a live feed.
+
+## Screenshots
+
+| Race Control | PIT NOW alert |
+|---|---|
+| ![Race Control](screenshots/01_race_control.png) | ![PIT NOW alert](screenshots/01_race_control_pit_now.png) |
+
+| Strategy Lab | Tyre Intelligence |
+|---|---|
+| ![Strategy Lab](screenshots/02_strategy_lab.png) | ![Tyre Intelligence](screenshots/03_tyre_intelligence.png) |
+
+| Race Pace | Strategy Simulator |
+|---|---|
+| ![Race Pace](screenshots/04_race_pace.png) | ![Strategy Simulator](screenshots/05_strategy_simulator.png) |
+
+| Track & Weather | Mobile |
+|---|---|
+| ![Track & Weather](screenshots/06_track_weather.png) | <img src="screenshots/07_mobile_homepage.png" alt="Mobile homepage" width="200"> |
 
 ## Models
 
@@ -40,6 +60,7 @@ evaluate the models. Each one runs in Google Colab.
 | `backend/` | FastAPI app, trained models and race data |
 | `frontend/` | Homepage and dashboard (HTML, CSS, JavaScript, Chart.js) |
 | `training/` | Training and integration scripts, results and notebook exports |
+| `screenshots/` | Screenshots of the website |
 | `tests/` | Platform, consistency and live-site tests |
 | `Objective*_FINAL.ipynb` | The three development notebooks |
 | `index.py` | Vercel entry point |
