@@ -1,0 +1,99 @@
+{
+  "project": "F1 Pit Wall Intelligence Platform",
+  "objective": "Lap-Time Prediction",
+  "algorithm": "XGBoost",
+  "version": "X1",
+  "created_utc": "2026-11-29T09:01:09.851366+00:00",
+  "xgboost_version": "3.4.1",
+  "target": "delta",
+  "scope": "dry",
+  "team_mode": "qgap",
+  "features": [
+    "TyreLife",
+    "LapNumber",
+    "Weather_AirTemp",
+    "Weather_TrackTemp",
+    "Weather_Humidity",
+    "Weather_Pressure",
+    "Weather_WindSpeed",
+    "C_SOFT",
+    "C_MEDIUM",
+    "C_HARD",
+    "TeamQGap"
+  ],
+  "number_of_features": 11,
+  "monotone_constraints": {
+    "TyreLife": 1,
+    "LapNumber": -1
+  },
+  "hyperparameters": {
+    "subsample": 0.6,
+    "reg_lambda": 5,
+    "reg_alpha": 0.1,
+    "n_estimators": 200,
+    "min_child_weight": 40,
+    "max_depth": 2,
+    "learning_rate": 0.03,
+    "gamma": 1,
+    "colsample_bytree": 1.0
+  },
+  "training_circuits": [
+    "Saudi_Arabian_Grand_Prix",
+    "British_Grand_Prix"
+  ],
+  "training_years": [
+    2023,
+    2024,
+    2025
+  ],
+  "training_laps": 3675,
+  "historical_holdout": "Abu_Dhabi_Grand_Prix",
+  "baseline_model": "xgb_laptime_improved.joblib (regular XGBoost, Sections 1-13)",
+  "selection_reason": "Physically consistent tyre-age and fuel response with comparable accuracy; not claimed to be more accurate than the regular model.",
+  "change_from_original": "Identical data, features, preprocessing and hyper-parameters; adds monotone constraints so an older tyre is never predicted faster and a later lap (less fuel) never slower.",
+  "adoption_reason": "Corrects the physically inconsistent tyre-age response of the original while keeping comparable predictive performance (transfer score within the 0.03 s tolerance). Not claimed as an overall improvement.",
+  "historical_test_mae_seconds": 0.8483,
+  "development_transfer_mae_seconds": 0.6638,
+  "ga_readiness": "NOT VALIDATED (checks A, B pass; C, D fail, as for the original)",
+  "limitations": [
+    "Dry-lap prediction only",
+    "Tyre-age effect correct in direction (monotone) but weak",
+    "Weak tyre-compound sensitivity",
+    "Abu Dhabi pressure outside the training range",
+    "Future weather inputs require forecasts or scenarios"
+  ],
+  "sanity_checks": {
+    "no_abu_dhabi_in_training": true,
+    "same_features_as_original": true,
+    "no_target_derived_features": true,
+    "transfer_within_tolerance": true,
+    "monotone_tyre_age_all_1000_rows": true,
+    "monotone_lap_number_all_1000_rows": true,
+    "predictions_finite": true,
+    "predictions_plausible_0_to_20s_above_pole": true,
+    "deterministic": true,
+    "pressure_warning_still_raised_for_abu_dhabi": true,
+    "predict_lap_and_predict_stint_work": true
+  },
+  "transfer_score": {
+    "original_config": 0.6563225918858384,
+    "X1": 0.6637710838888277,
+    "tolerance": 0.03,
+    "difference": 0.007448492002989249,
+    "source": "Objective 2 notebook \u00a717.2"
+  },
+  "abu_dhabi": {
+    "original": {
+      "MAE": 0.8569981864264044,
+      "RMSE": 1.102888381615699,
+      "R2": -0.1025353249937031,
+      "Bias": -0.6555815887728378
+    },
+    "X1": {
+      "MAE": 0.8483290094693107,
+      "RMSE": 1.0932838554987638,
+      "R2": -0.0834160363991916,
+      "Bias": -0.6474201417655943
+    }
+  }
+}

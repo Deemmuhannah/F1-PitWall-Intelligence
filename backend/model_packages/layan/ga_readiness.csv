@@ -1,0 +1,5 @@
+Check,Result,Evidence
+A. Beats naive baseline,PASS,"Transfer MAE: XGB 0.6563, naive 1.0608; 2025 validation: XGB 0.8135, naive 1.0748"
+B. Reproduces within-stint trends,PASS,Slope correlation 0.358; slope skill 0.091; 34 stints
+C. Tyre effect consistent with data,FAIL,Observed +0.0106 s/lap; model +0.0012 s/lap; ratio 0.116
+D. Meaningful compound differences,FAIL,Largest predicted compound difference: 0.0016 s; required >= 0.10 s

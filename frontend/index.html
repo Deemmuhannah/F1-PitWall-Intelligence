@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pit Wall · F1 Pit Wall Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="/static/theme.js?v=1.0"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=4.8">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" title="Back to the homepage">
+    <span class="brand-mark"></span>
+    <div>
+      <div class="brand-title">F1 PIT WALL <span>INTELLIGENCE</span></div>
+      <div class="brand-sub">LightGBM · XGBoost (X1) · Genetic Algorithm</div>
+    </div>
+  </a>
+  <div class="sim-badge" id="sim-badge" title="Historical race inputs replayed lap by lap; lap times and tyre pace loss are model predictions. Not connected to a live race.">
+    <i></i>RACE SIMULATION
+  </div>
+  <div class="session">
+    <div class="session-item"><span class="k">Circuit</span><span class="v" id="hdr-circuit">—</span></div>
+    <div class="session-item"><span class="k">Season</span><span class="v" id="hdr-year">—</span></div>
+    <div class="session-item"><span class="k">Driver</span><span class="v" id="hdr-driver">—</span></div>
+    <div class="session-item lapclock"><span class="k">Lap</span><span class="v mono" id="hdr-lap">—</span></div>
+    <div class="session-item hide-sm"><span class="k">Models</span><span class="v" id="hdr-models">—</span></div>
+    <div class="session-item"><span class="k">Status</span><span class="v status" id="hdr-status"><i></i>Connecting</span></div>
+    <div class="hdr-tools">
+      <button class="icon-btn" id="btn-sound" type="button" title="Mute or unmute alert sounds" aria-pressed="true">🔊</button>
+      <button class="icon-btn" id="btn-notif" type="button" title="Notification history">🔔<b id="notif-count">0</b></button>
+    </div>
+  </div>
+</header>
+
+<!-- PIT NOW / pit-window banner: raised by the race simulation from the optimiser's pit lap -->
+<div class="pit-banner" id="pit-banner" role="alert" aria-live="assertive" hidden>
+  <div class="pb-lights"><i></i><i></i><i></i></div>
+  <div class="pb-main">
+    <div class="pb-title" id="pb-title">PIT NOW</div>
+    <div class="pb-sub" id="pb-sub">Recommended pit window reached</div>
+  </div>
+  <dl class="pb-grid" id="pb-grid"></dl>
+  <button class="pb-ack" id="pb-ack" type="button">Acknowledge</button>
+</div>
+
+<div class="layout">
+  <!-- ============================ CONTROL PANEL ============================ -->
+  <aside class="controls">
+    <section class="ctl-group">
+      <h3>Final model stack</h3>
+      <div class="stack">
+        <div class="stack-row lgbm"><b>Tyre degradation</b><span>Original LightGBM</span></div>
+        <div class="stack-row xgb"><b>Lap time</b><span>X1 · monotonic XGBoost</span></div>
+        <div class="stack-row ga"><b>Strategy</b><span>Genetic Algorithm (LightGBM + X1)</span></div>
+      </div>
+      <div class="hint" id="version-hint"></div>
+    </section>
+
+    <section class="ctl-group">
+      <h3>Race</h3>
+      <div class="circuit-picker" id="circuit-picker"></div>
+      <label>Season (historical inputs)
+        <select id="in-year"></select>
+      </label>
+      <label>Driver / team
+        <select id="in-driver"><option value="">Team-neutral (GA default)</option></select>
+      </label>
+      <div class="hint" id="driver-hint">The GA in the notebook is team-neutral (median qualifying gap).</div>
+      <label class="check teamspec"><input type="checkbox" id="in-teamspec" checked> Team-specific strategy</label>
+      <div class="team-factors" id="team-factors"><span class="hint">Pick a driver to use their team's historical data (pace, grid, tyre pace loss, pit-stop loss). Team-neutral uses the notebook defaults.</span></div>
+    </section>
+
+    <section class="ctl-group">
+      <h3>Car state <small>(follows the race simulation)</small></h3>
+      <div class="row3">
+        <label>Lap <input type="number" id="in-lap" min="1" value="1"></label>
+        <label>Tyre <select id="in-compound"><option>SOFT</option><option selected>MEDIUM</option><option>HARD</option></select></label>
+        <label>Age <input type="number" id="in-age" min="1" value="1"></label>
+      </div>
+    </section>
+
+    <section class="ctl-group">
+      <h3>Weather <button class="link" id="btn-reset-weather" type="button">reset to historical</button></h3>
+      <div id="weather-inputs"></div>
+      <div class="hint" id="weather-hint"></div>
+    </section>
+
+    <section class="ctl-group">
+      <h3>Strategy settings</h3>
+      <label>Pit-stop time loss <b id="lbl-penalty">20 s</b>
+        <input type="range" id="in-penalty" min="10" max="35" step="1" value="20">
+      </label>
+      <label>Degradation scenario <b id="lbl-deg">×1.0</b>
+        <input type="range" id="in-deg" min="1" max="2" step="0.25" value="1">
+      </label>
+      <label>Grid position (LightGBM input) <b id="lbl-pos">9</b>
+        <input type="range" id="in-pos" min="1" max="20" step="1" value="9">
+      </label>
+      <div class="compound-toggles" id="compound-toggles"></div>
+      <details>
+        <summary>GA parameters</summary>
+        <div class="row2">
+          <label>Population <input type="number" id="in-pop" min="6" max="80" value="30"></label>
+          <label>Generations <input type="number" id="in-gen" min="1" max="150" value="50"></label>
+          <label>Crossover <input type="number" id="in-cx" min="0" max="1" step="0.05" value="0.8"></label>
+          <label>Mutation <input type="number" id="in-mut" min="0" max="1" step="0.05" value="0.2"></label>
+          <label>Seed <input type="number" id="in-seed" value="42"></label>
+          <label>Race laps <input type="number" id="in-laps" min="20" max="80"></label>
+        </div>
+      </details>
+    </section>
+
+    <button class="run" id="btn-run" type="button"><span>RUN ANALYSIS</span><small>LightGBM → XGBoost → GA</small></button>
+    <div class="run-log" id="run-log"></div>
+  </aside>
+
+  <!-- ============================ MAIN ============================ -->
+  <main>
+    <nav class="tabs" id="tabs">
+      <button data-tab="overview" class="active">Race Control</button>
+      <button data-tab="strategy">Strategy Lab</button>
+      <button data-tab="tyres">Tyre Intelligence</button>
+      <button data-tab="pace">Race Pace</button>
+      <button data-tab="sim">Strategy Simulator</button>
+      <button data-tab="track">Track &amp; Weather</button>
+    </nav>
+
+    <div class="alerts" id="alerts"></div>
+
+    <!-- ---------- Race Control ---------- -->
+    <section class="tab active" id="tab-overview">
+      <div class="info-strip" id="info-strip">
+        <div class="cell"><span class="k">Circuit</span><span class="v" id="ri-circuit">—</span></div>
+        <div class="cell"><span class="k">Driver</span><span class="v" id="ri-driver">—</span></div>
+        <div class="cell"><span class="k">Lap</span><span class="v mono big" id="ri-lap">—</span></div>
+        <div class="cell"><span class="k">Tyre</span><span class="v" id="ri-tyre">—</span></div>
+        <div class="cell"><span class="k">Tyre age</span><span class="v mono" id="ri-age">—</span></div>
+        <div class="cell"><span class="k">Air</span><span class="v mono" id="ri-air">—</span></div>
+        <div class="cell"><span class="k">Track</span><span class="v mono" id="ri-track">—</span></div>
+        <div class="cell"><span class="k">Conditions</span><span class="v" id="ri-cond">—</span></div>
+      </div>
+
+      <div class="rc-top">
+        <div class="panel car-panel" id="car-panel">
+          <div class="panel-h"><h4>Car</h4><span class="tag" id="car-src">FastF1 timing data</span></div>
+          <div class="car-id"><span class="car-code" id="car-code">—</span><span class="car-team" id="car-team">Team-neutral</span></div>
+          <div class="car-body">
+            <svg class="topcar" id="topcar" viewBox="0 0 120 300" aria-label="Car, top view, in team colours">
+              <g class="tyres">
+                <rect x="4" y="44" width="20" height="40" rx="5"/><rect x="96" y="44" width="20" height="40" rx="5"/>
+                <rect x="1" y="208" width="24" height="52" rx="6"/><rect x="95" y="208" width="24" height="52" rx="6"/>
+              </g>
+              <g class="tyre-bands">
+                <rect x="7" y="47" width="14" height="34" rx="3"/><rect x="99" y="47" width="14" height="34" rx="3"/>
+                <rect x="4" y="211" width="18" height="46" rx="4"/><rect x="98" y="211" width="18" height="46" rx="4"/>
+              </g>
+              <g class="susp"><path d="M24 58 L50 70 M24 72 L48 86 M96 58 L70 70 M96 72 L72 86 M25 222 L40 214 M25 246 L38 238 M95 222 L80 214 M95 246 L82 238"/></g>
+              <path class="c1" d="M8 10 L112 10 L114 24 L6 24 Z"/>
+              <path class="c2" d="M8 10 L112 10 L112 14 L8 14 Z"/>
+              <path class="c1" d="M52 22 L68 22 L72 96 L48 96 Z"/>
+              <path class="c1" d="M46 96 L74 96 L84 124 L100 150 L100 204 L86 236 L72 262 L48 262 L34 236 L20 204 L20 150 L36 124 Z"/>
+              <path class="c2" d="M20 168 L36 160 L36 200 L22 204 Z M100 168 L84 160 L84 200 L98 204 Z"/>
+              <path class="c3" d="M56 26 L64 26 L66 96 L54 96 Z"/>
+              <path class="c2" d="M57 150 L63 150 L64 258 L56 258 Z"/>
+              <ellipse class="cockpit" cx="60" cy="128" rx="10" ry="18"/>
+              <circle class="helmet" cx="60" cy="130" r="6.5"/>
+              <path class="halo" d="M50 118 Q60 104 70 118 M60 106 L60 112"/>
+              <path class="c1" d="M16 270 L104 270 L104 292 L16 292 Z"/>
+              <path class="c2" d="M16 270 L104 270 L104 276 L16 276 Z"/>
+            </svg>
+            <div class="speedo">
+              <svg viewBox="0 0 120 70" class="gauge"><path class="g-bg" d="M10 62 A50 50 0 0 1 110 62"/><path class="g-val" id="g-val" d="M10 62 A50 50 0 0 1 110 62"/></svg>
+              <div class="spd"><b id="spd-val">—</b><span>km/h</span></div>
+              <div class="spd-lab" id="spd-lab">speed trap</div>
+              <dl class="spd-grid">
+                <dt>Finish line</dt><dd id="spd-fl">—</dd>
+                <dt>Sector 1 / 2</dt><dd id="spd-i">—</dd>
+                <dt>Race top speed</dt><dd id="spd-max">—</dd>
+                <dt>Position</dt><dd id="spd-pos">—</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="panel sim-panel">
+          <div class="panel-h"><h4>Race simulation</h4><span class="tag" id="sim-tag">historical inputs · model predictions</span></div>
+          <div class="sim-body">
+            <svg class="sim-track" id="sim-track" viewBox="0 0 320 170" aria-label="Schematic lap progress">
+              <path id="sim-path" d="M40 120 C 20 80 50 40 100 38 L 190 34 C 220 33 230 20 255 22 C 295 26 305 70 280 92 L 240 112 C 225 120 230 140 250 146 L 262 150 C 270 156 262 164 250 164 L 70 162 C 52 160 46 140 40 120 Z"/>
+              <path class="pitlane" id="sim-pit" d="M70 152 L 200 152"/>
+              <circle id="sim-dot" r="7" cx="40" cy="120"/>
+              <text id="sim-trk-label" x="160" y="96" text-anchor="middle" class="trk-label">schematic</text>
+              <rect id="sim-start" class="startline" x="0" y="0" width="3" height="14"/>
+            </svg>
+            <div class="sim-ctl">
+              <div class="lights" id="status-lights" title="Strategy status"><i class="g"></i><i class="y"></i><i class="r"></i></div>
+              <div class="status-text"><b id="status-text">Waiting for the optimiser</b><span id="pit-countdown">—</span></div>
+              <div class="sim-buttons">
+                <button class="btn" id="sim-reset" type="button" title="Back to lap 1">⏮</button>
+                <button class="btn" id="sim-prev" type="button" title="Previous lap">◀</button>
+                <button class="btn primary sim-play" id="sim-play" type="button">▶ Start race</button>
+                <button class="btn" id="sim-next" type="button" title="Next lap">▶|</button>
+                <select id="sim-speed" title="Simulation speed"><option value="1500">1×</option><option value="750" selected>2×</option><option value="350">4×</option></select>
+              </div>
+              <input type="range" id="sim-lap" min="1" max="50" value="1" aria-label="Simulated race lap">
+              <div class="sim-opts">
+                <label>Car follows <select id="sim-plan"></select></label>
+                <label class="check"><input type="checkbox" id="sim-autopause" checked> Pause on PIT NOW</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel status-panel">
+          <div class="panel-h"><h4>Strategy status</h4><span class="tag">GA decision</span></div>
+          <dl class="kv-list">
+            <dt>Car's plan</dt><dd id="ss-current">—</dd>
+            <dt>AI recommended</dt><dd id="ss-rec">—</dd>
+            <dt>Pit status</dt><dd id="ss-pit">—</dd>
+            <dt>Next action</dt><dd id="ss-next">—</dd>
+            <dt>Plan vs AI</dt><dd id="ss-delta">—</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h4>Pit-stop strategy timeline</h4><span class="tag" id="tl-tag">from the optimiser result</span></div>
+        <div class="timeline" id="timeline">
+          <div class="tl-row"><span class="tl-lab">AI plan</span><div class="tl-bar strategy-bar" id="tl-ai"></div></div>
+          <div class="tl-row"><span class="tl-lab">Car's plan</span><div class="tl-bar strategy-bar" id="tl-cur"></div></div>
+          <div class="tl-ruler" id="tl-ruler"></div>
+          <div class="tl-cursor" id="tl-cursor"></div>
+        </div>
+      </div>
+
+      <div class="ai-strip">
+        <div class="cell lgbm"><span class="k">Tyre pace loss now <em>LightGBM</em></span><span class="v mono" id="ai-deg">—</span><span class="s" id="ai-deg-sub">—</span></div>
+        <div class="cell xgb"><span class="k">Next lap <em>X1 + LightGBM</em></span><span class="v mono" id="ai-next">—</span><span class="s" id="ai-next-sub">—</span></div>
+        <div class="cell ga"><span class="k">Pit window <em>GA + evaluator</em></span><span class="v mono" id="ai-window">—</span><span class="s" id="ai-window-sub">—</span></div>
+        <div class="cell ga"><span class="k">Optimised strategy <em>GA</em></span><span class="v" id="ai-strategy">—</span><span class="s" id="ai-strategy-sub">—</span></div>
+        <div class="cell ga"><span class="k">Estimated race time <em>GA</em></span><span class="v mono" id="ai-time">—</span><span class="s" id="ai-time-sub">—</span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-h"><h4>Lap-time progression</h4><span class="tag" id="ov-laps-tag">hybrid: X1 base + LightGBM pace loss</span></div>
+          <div class="chart"><canvas id="ch-ov-laps"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h4>Tyre degradation · current stint</h4><span class="tag">LightGBM</span></div>
+          <div class="chart"><canvas id="ch-ov-deg"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-h"><h4>Race notifications</h4><span class="tag" id="notif-tag">0 messages</span></div>
+          <ol class="notif-log" id="notif-log"><li class="empty">Start the race simulation to receive strategy calls.</li></ol>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h4>Top strategies found</h4><span class="tag">GA final population</span></div>
+          <table class="tbl" id="ov-alts"></table>
+        </div>
+      </div>
+
+      <div class="panel scenario-panel">
+        <div class="panel-h"><h4>Race scenario &amp; models in use</h4><span class="tag" id="ov-scenario-tag">—</span></div>
+        <div class="scen-grid">
+          <div><span class="k">Scenario</span><b id="ov-scenario">—</b><span class="s" id="ov-scenario-sub">—</span></div>
+          <div><span class="k">Pole reference</span><b class="mono" id="ov-pole">—</b><span class="s">qualifying, same event</span></div>
+          <div><span class="k">FP long-run degradation</span><b class="mono" id="ov-fp">—</b><span class="s">LightGBM circuit input (s/lap)</span></div>
+          <div><span class="k">Models</span><b>LightGBM · X1 · GA</b><span class="s">tyre pace loss · lap time · strategy</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Tyres ---------- -->
+    <section class="tab" id="tab-tyres">
+      <div class="panel">
+        <div class="panel-h"><h4>Estimated tyre pace loss at a glance</h4><span class="tag" id="tyre-life-tag">LightGBM · this circuit</span></div>
+        <p class="explain">Estimated seconds per lap lost as tyre age increases, from the LightGBM model for this circuit (an estimate, not a measurement of tyre wear).
+          <span class="lvl ok">Low</span> under 0.3 s lost, <span class="lvl warn">Elevated</span> 0.3–0.6 s, <span class="lvl crit">High</span> over 0.6 s
+          (display thresholds for reading the curves, not model outputs).</p>
+        <div class="tyre-life" id="tyre-life"></div>
+      </div>
+      <div class="grid2 wide-left">
+        <div class="card">
+          <div class="card-h"><h4>Predicted degradation vs tyre age</h4><span class="tag">LightGBM degradation_curve()</span></div>
+          <div class="chart tall"><canvas id="ch-deg"></canvas></div>
+          <div class="hint">Values are LightGBM's DegDelta (seconds lost relative to the fuel-corrected baseline). Dashed lines mark the maximum stint length the GA allows per compound.</div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Curve inputs</h4></div>
+          <label>Race progress <b id="lbl-progress">50%</b>
+            <input type="range" id="in-progress" min="0" max="1" step="0.05" value="0.5">
+          </label>
+          <label class="check"><input type="checkbox" id="in-fresh" checked> Fresh tyre set</label>
+          <table class="tbl small" id="deg-table"></table>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="card"><div class="card-h"><h4>Degradation added after N laps</h4></div><div class="chart"><canvas id="ch-deg-bars"></canvas></div></div>
+        <div class="card"><div class="card-h"><h4>Degradation at each circuit &amp; season</h4><span class="tag">FP long-run input</span></div><div class="chart"><canvas id="ch-fp"></canvas></div></div>
+        <div class="card"><div class="card-h"><h4>Effect of race progress (current compound)</h4></div><div class="chart"><canvas id="ch-deg-progress"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ---------- Pace ---------- -->
+    <section class="tab" id="tab-pace">
+      <div class="card lapcalc">
+        <div class="card-h"><h4>Single-lap prediction</h4><span class="tag">X1 · predict_lap()</span></div>
+        <div class="lapcalc-grid">
+          <label>Compound <select id="lp-compound"><option>SOFT</option><option selected>MEDIUM</option><option>HARD</option></select></label>
+          <label>Tyre age (laps) <input type="number" id="lp-age" min="1" max="60" value="10"></label>
+          <label>Race lap <input type="number" id="lp-lap" min="1" value="20"></label>
+          <button class="btn primary" id="lp-run" type="button">Predict</button>
+          <div class="lapcalc-out"><span class="k">Predicted lap time</span><span class="v mono" id="lp-time">—</span><span class="s" id="lp-sub">—</span></div>
+        </div>
+        <div id="lp-warn"></div>
+      </div>
+      <div class="grid2 wide-left">
+        <div class="card">
+          <div class="card-h"><h4>Stint lap-time prediction from the current lap</h4><span class="tag">XGBoost predict_stint()</span></div>
+          <div class="chart tall"><canvas id="ch-stint"></canvas></div>
+          <div class="hint" id="pace-hint"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Compound comparison (same laps)</h4></div>
+          <table class="tbl" id="pace-table"></table>
+        </div>
+      </div>
+      <div class="driver-quick" id="driver-quick"></div>
+      <div class="grid2 wide-left">
+        <div class="card">
+          <div class="card-h"><h4>Actual vs predicted · <span id="avp-title">select a driver</span></h4><span class="tag">XGBoost predict_batch() on clean race laps</span></div>
+          <div class="chart tall"><canvas id="ch-avp"></canvas></div>
+          <div class="hint" id="avp-hint"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Model error by driver</h4><span class="tag" id="avp-field">—</span></div>
+          <div class="table-scroll"><table class="tbl small" id="avp-table"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h4>Stint performance</h4><span class="tag" id="stint-tag">actual vs X1 prediction per stint</span></div>
+        <table class="tbl" id="avp-stints"></table>
+      </div>
+    </section>
+
+    <!-- ---------- Strategy ---------- -->
+    <section class="tab" id="tab-strategy">
+      <div class="grid2 lab-top">
+        <div class="panel">
+          <div class="panel-h"><h4>Recommended race plan</h4><span class="tag" id="lab-tag">generated from the GA result</span></div>
+          <ol class="plan-list" id="lab-timeline"></ol>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h4>Why this strategy</h4><span class="tag">evaluated with the same models</span></div>
+          <ul class="why-list" id="lab-why"><li class="hint">Run the analysis to explain the recommendation.</li></ul>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-h"><h4>Pit-lap sensitivity</h4><span class="tag">race time if the stop moves ±5 laps</span></div>
+          <div class="chart"><canvas id="ch-pit-sweep"></canvas></div>
+          <div class="hint" id="pit-sweep-hint"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h4>Strategy comparison</h4><span class="tag">GA alternatives · fixed baseline</span></div>
+          <div class="chart"><canvas id="ch-alt-compare"></canvas></div>
+          <table class="tbl small" id="lab-compounds"></table>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h"><h4>Optimised strategy</h4><span class="tag" id="ga-meta">—</span></div>
+          <div class="strategy-bar big" id="ga-bar"></div>
+          <table class="tbl" id="ga-stints"></table>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>GA convergence</h4><span class="tag">best &amp; mean fitness per generation</span></div>
+          <div class="chart"><canvas id="ch-conv"></canvas></div>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="card span2">
+          <div class="card-h"><h4>Alternative strategies</h4><span class="tag">distinct strategies in final population</span></div>
+          <div id="ga-alts"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Pit-loss sensitivity</h4><span class="tag">recommended strategy</span></div>
+          <div class="chart short"><canvas id="ch-penalty"></canvas></div>
+          <div class="card-h"><h4>Race-time breakdown</h4></div>
+          <div class="chart short"><canvas id="ch-breakdown"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h4>Fitness-evaluation assumptions (this run)</h4><span class="tag">Objective 3 notebook §6.11–6.36, §17</span></div>
+        <div id="ga-assumptions" class="assumptions"></div>
+      </div>
+    </section>
+
+    <!-- ---------- Simulator ---------- -->
+    <section class="tab" id="tab-sim">
+      <div class="card">
+        <div class="card-h"><h4>Build &amp; compare strategies</h4>
+          <div class="btns">
+            <button class="btn" id="sim-add" type="button">+ Scenario</button>
+            <button class="btn primary" id="sim-run" type="button">Evaluate scenarios</button>
+          </div>
+        </div>
+        <div class="sim-grid" id="sim-scenarios"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h"><h4>Lap-by-lap predicted times</h4></div>
+          <div class="chart tall"><canvas id="ch-sim-laps"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Cumulative gap to fastest scenario</h4><span class="tag">pit loss applied on the in-lap</span></div>
+          <div class="chart tall"><canvas id="ch-sim-gap"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h4>Scenario results</h4></div>
+        <table class="tbl" id="sim-results"></table>
+      </div>
+    </section>
+
+    <!-- ---------- Track & Weather ---------- -->
+    <section class="tab" id="tab-track">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h"><h4 id="trk-name">Circuit</h4><span class="tag" id="trk-role">—</span></div>
+          <div class="facts" id="trk-facts"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Weather inputs vs XGBoost training range</h4></div>
+          <div id="trk-ranges"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h"><h4>Historical race weather by season</h4><span class="tag">mean of race-session laps</span></div>
+          <div class="chart"><canvas id="ch-weather-hist"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h4>Weather sensitivity of predicted pace</h4><span class="tag">XGBoost, lap 1 → race end, tyre age 1</span></div>
+          <div class="chart"><canvas id="ch-weather-sens"></canvas></div>
+          <div class="hint" id="weather-sens-hint"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="loader" id="loader"><div class="lights"><i></i><i></i><i></i><i></i><i></i></div><div id="loader-text">Running models…</div></div>
+
+<script src="/static/race.js?v=4.3"></script>
+<script src="/static/app.js?v=4.5"></script>
+<script src="/static/assistant.js?v=1.2"></script>
+</body>
+</html>

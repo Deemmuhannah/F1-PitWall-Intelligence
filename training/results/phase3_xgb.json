@@ -1,0 +1,333 @@
+{
+ "protocol": "Phase 3 \u2014 Objective 2 (lap time) improvement under the XGBoost notebook's own protocol.\n\nPre-registered (fixed before running):\n  Data      clean dry race laps, XGBoost notebook filter (\u00a74), target = lap - pole.\n  Train     Jeddah + Silverstone 2023\u20132024.  Validation  Jeddah + Silverstone 2025.  Test  Abu Dhabi 2023\u20132025 (once).\n  Selection transfer score = 0.5 x mean MAE(2 leave-one-circuit-out folds) + 0.5 x mean MAE(4 leave-one-event-out\n            folds) on the TRAIN events, preprocessing refit per fold (notebook \u00a78.1).\n  Rule      eligible = transfer score <= original + 0.03 s (the notebook's SELECTION_TOL);\n            winner = most GA-readiness checks passed (A\u2013D, notebook \u00a712.3 thresholds, model fitted on train,\n            judged on validation 2025), then lowest transfer score.\n  Final     winner refit on train + validation (like the exported original), evaluated once on Abu Dhabi\n            next to the original exported model, the naive pole + median-gap baseline and Linear Regression.\nAll features are known before the race.\n",
+ "observed_effects": {
+  "TyreLife": [
+   0.010596804269196663,
+   0.005845157309674769,
+   0.015348451228718557
+  ],
+  "LapNumber": [
+   -0.06077579862124744,
+   -0.06388730733265933,
+   -0.05766428990983555
+  ],
+  "C_SOFT": [
+   0.112418450157172,
+   -0.018141404076119,
+   0.242978304390463
+  ],
+  "C_MEDIUM": [
+   -0.007197849585197446,
+   -0.08990834222238042,
+   0.07551264305198552
+  ]
+ },
+ "practice_pace_gap": [
+  {
+   "GrandPrix": "Saudi_Arabian_Grand_Prix",
+   "Year": 2023,
+   "FP_PaceGap": 7.204999999999998,
+   "FP_runs": 21
+  },
+  {
+   "GrandPrix": "Saudi_Arabian_Grand_Prix",
+   "Year": 2024,
+   "FP_PaceGap": 7.8072500000000105,
+   "FP_runs": 18
+  },
+  {
+   "GrandPrix": "Saudi_Arabian_Grand_Prix",
+   "Year": 2025,
+   "FP_PaceGap": 7.538499999999999,
+   "FP_runs": 4
+  },
+  {
+   "GrandPrix": "British_Grand_Prix",
+   "Year": 2023,
+   "FP_PaceGap": 7.870750000000001,
+   "FP_runs": 16
+  },
+  {
+   "GrandPrix": "British_Grand_Prix",
+   "Year": 2024,
+   "FP_PaceGap": 6.830750000000009,
+   "FP_runs": 14
+  },
+  {
+   "GrandPrix": "British_Grand_Prix",
+   "Year": 2025,
+   "FP_PaceGap": 8.047500000000014,
+   "FP_runs": 26
+  },
+  {
+   "GrandPrix": "Abu_Dhabi_Grand_Prix",
+   "Year": 2023,
+   "FP_PaceGap": 7.210000000000008,
+   "FP_runs": 7
+  },
+  {
+   "GrandPrix": "Abu_Dhabi_Grand_Prix",
+   "Year": 2024,
+   "FP_PaceGap": 7.396250000000009,
+   "FP_runs": 24
+  },
+  {
+   "GrandPrix": "Abu_Dhabi_Grand_Prix",
+   "Year": 2025,
+   "FP_PaceGap": 7.953000000000003,
+   "FP_runs": 22
+  }
+ ],
+ "selection": {
+  "X0 original configuration": {
+   "transfer": 0.6585739508348529,
+   "circuit_folds": [
+    0.7892860239974404,
+    0.6101328680570546
+   ],
+   "event_folds": [
+    0.5423558647412605,
+    0.6024915537232335,
+    0.7156758582480356,
+    0.6092305458573037
+   ],
+   "A": true,
+   "B": true,
+   "C": false,
+   "D": false,
+   "passed": 2,
+   "val_MAE": 0.8036765811410985,
+   "slope_corr": 0.31727059451194645,
+   "slope_skill": 0.09435604468864112,
+   "tyre_resp": -0.006607388973236084,
+   "tyre_ratio": -0.623526565687618,
+   "compound": {
+    "SOFT": 0.00784302043914795,
+    "MEDIUM": 0.013012577056884765
+   },
+   "E_compound_within_data_CI": true,
+   "monotone_age": false
+  },
+  "X1 + monotone (tyre age up, lap down)": {
+   "transfer": 0.6659788446861936,
+   "circuit_folds": [
+    0.7802922587212904,
+    0.64382526462866
+   ],
+   "event_folds": [
+    0.5455507573819807,
+    0.6049831404269321,
+    0.727108097549313,
+    0.6019537154314226
+   ],
+   "A": true,
+   "B": true,
+   "C": false,
+   "D": false,
+   "passed": 2,
+   "val_MAE": 0.7727344648136831,
+   "slope_corr": 0.5439025499071553,
+   "slope_skill": 0.1522941575976201,
+   "tyre_resp": 0.0015628561973571777,
+   "tyre_ratio": 0.14748372789145203,
+   "compound": {
+    "SOFT": 0.010094891548156739,
+    "MEDIUM": 0.009098721504211425
+   },
+   "E_compound_within_data_CI": true,
+   "monotone_age": true
+  },
+  "X2 X1 + less regularisation": {
+   "transfer": 0.7473199103267997,
+   "circuit_folds": [
+    0.8188813112336337,
+    0.7846248073070347
+   ],
+   "event_folds": [
+    0.7193555360970053,
+    0.6693665280295809,
+    0.7519362594457378,
+    0.6308887219607368
+   ],
+   "A": true,
+   "B": true,
+   "C": false,
+   "D": true,
+   "passed": 3,
+   "val_MAE": 0.9391789139298854,
+   "slope_corr": 0.6530281092261364,
+   "slope_skill": 0.1353141830748803,
+   "tyre_resp": 0.02357559037208557,
+   "tyre_ratio": 2.2247830358267833,
+   "compound": {
+    "SOFT": 0.15988860273361205,
+    "MEDIUM": -0.011490175485610961
+   },
+   "E_compound_within_data_CI": true,
+   "monotone_age": true
+  },
+  "X3 X2 - pressure/humidity/wind": {
+   "transfer": 0.7210073880794945,
+   "circuit_folds": [
+    0.8014840964989475,
+    0.7602272617782135
+   ],
+   "event_folds": [
+    0.6087913063838893,
+    0.6960011050029867,
+    0.7117806746427681,
+    0.6280633020519898
+   ],
+   "A": true,
+   "B": true,
+   "C": false,
+   "D": true,
+   "passed": 3,
+   "val_MAE": 1.040970242168032,
+   "slope_corr": 0.531731900867888,
+   "slope_skill": 0.1478220001805315,
+   "tyre_resp": 0.02719889545440674,
+   "tyre_ratio": 2.566707354732397,
+   "compound": {
+    "SOFT": 0.1910610671043396,
+    "MEDIUM": 0.0026764533519744874
+   },
+   "E_compound_within_data_CI": true,
+   "monotone_age": true
+  },
+  "X4 X3 + practice pace gap": {
+   "transfer": 0.7199071704201725,
+   "circuit_folds": [
+    0.8014840964989475,
+    0.7602272617782135
+   ],
+   "event_folds": [
+    0.5774209398497965,
+    0.6957613706264681,
+    0.7117806746427681,
+    0.6508716616880252
+   ],
+   "A": true,
+   "B": true,
+   "C": false,
+   "D": true,
+   "passed": 3,
+   "val_MAE": 1.0452990843699552,
+   "slope_corr": 0.5390780976764378,
+   "slope_skill": 0.1504722578996608,
+   "tyre_resp": 0.02682526421546936,
+   "tyre_ratio": 2.5314484946604536,
+   "compound": {
+    "SOFT": 0.20194027495384217,
+    "MEDIUM": -0.0034459311962127684
+   },
+   "E_compound_within_data_CI": true,
+   "monotone_age": true
+  },
+  "X5 LightGBM, X4 features": {
+   "transfer": 0.7555055205171332,
+   "circuit_folds": [
+    0.8215418529465399,
+    0.8573980185532978
+   ],
+   "event_folds": [
+    0.6076268693818461,
+    0.7256419878137693,
+    0.7152919917597507,
+    0.6376035721820241
+   ],
+   "A": true,
+   "B": true,
+   "C": false,
+   "D": true,
+   "passed": 3,
+   "val_MAE": 0.8808115789936715,
+   "slope_corr": 0.4845250739435103,
+   "slope_skill": 0.12532020175398373,
+   "tyre_resp": 0.027281749698544404,
+   "tyre_ratio": 2.574526150100592,
+   "compound": {
+    "SOFT": 0.16132650035482007,
+    "MEDIUM": -0.03555135335337566
+   },
+   "E_compound_within_data_CI": true,
+   "monotone_age": true
+  },
+  "X6 Linear regression, X4 features": {
+   "transfer": 2.3851198150696975,
+   "circuit_folds": [
+    0.9471318417676426,
+    6.834643893571917
+   ],
+   "event_folds": [
+    0.5566157578422932,
+    0.8159662205223428,
+    1.3593821031354048,
+    0.7854429683784208
+   ],
+   "A": true,
+   "B": false,
+   "C": false,
+   "D": false,
+   "passed": 1,
+   "val_MAE": 0.7603907745184431,
+   "slope_corr": -0.4099836331757287,
+   "slope_skill": -0.12896183548733497,
+   "tyre_resp": 0.0032445611290469857,
+   "tyre_ratio": 0.30618298183334797,
+   "compound": {
+    "SOFT": -0.08112776260599135,
+    "MEDIUM": 0.029164741988617068
+   },
+   "E_compound_within_data_CI": false,
+   "monotone_age": true
+  }
+ },
+ "winner": "X0 original configuration",
+ "abu_dhabi": {
+  "Original exported XGBoost": {
+   "MAE": 0.8569981864264044,
+   "RMSE": 1.102888381615699,
+   "R2": -0.1025353249937031,
+   "Bias": -0.6555815887728378,
+   "by_year_MAE": {
+    "2023": 0.5878557898843516,
+    "2024": 0.829965068393764,
+    "2025": 1.1434756455271657
+   }
+  },
+  "Naive pole + median gap": {
+   "MAE": 0.9055379788639372,
+   "RMSE": 1.0968139296321597,
+   "R2": -0.09042375608834585,
+   "Bias": -0.3180459048877173,
+   "by_year_MAE": {
+    "2023": 0.8793734713076201,
+    "2024": 0.8056432616081537,
+    "2025": 1.0127652495378947
+   }
+  },
+  "Linear regression (X6, dev 2023\u201325)": {
+   "MAE": 0.7036702310669539,
+   "RMSE": 0.9307277769218452,
+   "R2": 0.21481003528415543,
+   "Bias": -0.4137782518461495,
+   "by_year_MAE": {
+    "2023": 0.5419322089217115,
+    "2024": 0.6592864844280473,
+    "2025": 0.8987888686108976
+   }
+  },
+  "NEW X0 original configuration (dev 2023\u201325)": {
+   "MAE": 0.8428420375196612,
+   "RMSE": 1.0883400599391126,
+   "R2": -0.07363984313189076,
+   "Bias": -0.6260075137505019,
+   "by_year_MAE": {
+    "2023": 0.5748702014732913,
+    "2024": 0.8237127231930559,
+    "2025": 1.1217193446062457
+   }
+  }
+ }
+}

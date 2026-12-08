@@ -1,0 +1,272 @@
+{
+ "protocol": "Phase 2 \u2014 Objective 1 (tyre degradation) improvement under the project's protocol.\n\nProtocol (fixed BEFORE looking at any result):\n  * Labels: the unchanged Objective 1 recipe (tyre_pipeline.py = notebook functions, PACE_CORR 0.0613).\n  * Development data: Jeddah 2023/24/25 + Silverstone 2023 (the same 4 races as the original notebook;\n    Silverstone 2024/25 excluded as mixed wet/dry, as originally).\n  * Selection: leave-one-race-out (LORO) on those 4 races. Hyper-parameters are the original BEST params,\n    NOT re-tuned. Rule: lowest LORO lap MAE; candidates within 0.010 s are a tie -> lowest LORO stint-rate MAE.\n  * Abu Dhabi (2023\u20132025) is evaluated ONCE after the choice is frozen, for: the original exported model,\n    the original Linear Regression baseline (refit, must reproduce 0.557), the mean baseline and the winner.\n  * Features must be known before the race (practice sessions, tyre state, race schedule, start position).\n",
+ "loro": {
+  "A  original recipe (refit)": {
+   "MAE": 0.5551004316506177,
+   "RMSE": 0.7193513534189792,
+   "R2": -0.025443588059898437,
+   "Bias": -0.03978995782764668,
+   "RateMAE": 0.04091818596685445,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.016
+    ],
+    "MEDIUM": [
+     0.035,
+     0.029
+    ],
+    "SOFT": [
+     0.045,
+     0.023
+    ]
+   }
+  },
+  "B  original - Position_start": {
+   "MAE": 0.5808462952606814,
+   "RMSE": 0.7492378660454497,
+   "R2": -0.1124207476848742,
+   "Bias": -0.030771546140815828,
+   "RateMAE": 0.041011405278300724,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.013
+    ],
+    "MEDIUM": [
+     0.035,
+     0.02
+    ],
+    "SOFT": [
+     0.045,
+     0.046
+    ]
+   }
+  },
+  "C  LR physics + FP (original baseline)": {
+   "MAE": 0.5452086369774874,
+   "RMSE": 0.7136120298070875,
+   "R2": -0.009145920686451925,
+   "Bias": -0.02674861925085344,
+   "RateMAE": 0.0426178234261763,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.007
+    ],
+    "MEDIUM": [
+     0.035,
+     0.021
+    ],
+    "SOFT": [
+     0.045,
+     0.122
+    ]
+   }
+  },
+  "D  LR physics + FP, + LightGBM residual": {
+   "MAE": 0.5710113828656724,
+   "RMSE": 0.7313955211385644,
+   "R2": -0.06006924979252948,
+   "Bias": 0.038911405772363836,
+   "RateMAE": 0.04263840528785941,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.008
+    ],
+    "MEDIUM": [
+     0.035,
+     0.022
+    ],
+    "SOFT": [
+     0.045,
+     0.095
+    ]
+   }
+  },
+  "E  LightGBM linear_tree": {
+   "MAE": 0.6220312564844243,
+   "RMSE": 0.7885387753298094,
+   "R2": -0.23218452967977732,
+   "Bias": 0.015395782762311062,
+   "RateMAE": 0.03946912409636157,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.011
+    ],
+    "MEDIUM": [
+     0.035,
+     0.024
+    ],
+    "SOFT": [
+     0.045,
+     0.045
+    ]
+   }
+  },
+  "F  original + per-compound FP": {
+   "MAE": 0.5638161511983409,
+   "RMSE": 0.7375150069339901,
+   "R2": -0.07788236670666926,
+   "Bias": 0.047486186407362865,
+   "RateMAE": 0.040771252121481624,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.023
+    ],
+    "MEDIUM": [
+     0.035,
+     0.032
+    ],
+    "SOFT": [
+     0.045,
+     0.016
+    ]
+   }
+  },
+  "G  LR(+per-compound FP) + LightGBM residual": {
+   "MAE": 1.2758904424470932,
+   "RMSE": 2.0475520365093276,
+   "R2": -7.308058372735934,
+   "Bias": 0.4975146416665115,
+   "RateMAE": 0.0758703173034059,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.007
+    ],
+    "MEDIUM": [
+     0.035,
+     0.015
+    ],
+    "SOFT": [
+     0.045,
+     0.101
+    ]
+   }
+  },
+  "H  rate model + per-compound FP": {
+   "MAE": 0.5669097241803324,
+   "RMSE": 0.7479468590046393,
+   "R2": -0.1085904401733464,
+   "Bias": 0.013140572823790976,
+   "RateMAE": 0.040373914938880456,
+   "stints": 120,
+   "rates": {
+    "HARD": [
+     0.005,
+     0.02
+    ],
+    "MEDIUM": [
+     0.035,
+     0.021
+    ],
+    "SOFT": [
+     0.045,
+     0.044
+    ]
+   }
+  }
+ },
+ "winner": "A  original recipe (refit)",
+ "abu_dhabi": {
+  "Original exported LightGBM": {
+   "MAE": 0.596236197984448,
+   "RMSE": 0.7913293316713408,
+   "R2": -0.19867222283354624,
+   "Bias": -0.4770801254408673,
+   "RateMAE": 0.04188668981846862,
+   "stints": 132,
+   "rates": {
+    "HARD": [
+     0.055,
+     0.031
+    ],
+    "MEDIUM": [
+     0.108,
+     0.059
+    ],
+    "SOFT": [
+     0.168,
+     0.047
+    ]
+   }
+  },
+  "Original LR baseline (refit)": {
+   "MAE": 0.5573464918448968,
+   "RMSE": 0.7483217895357797,
+   "R2": -0.0719207950678844,
+   "Bias": -0.4573850585931529,
+   "RateMAE": 0.0541513709717791,
+   "stints": 132,
+   "rates": {
+    "HARD": [
+     0.055,
+     0.022
+    ],
+    "MEDIUM": [
+     0.108,
+     0.035
+    ],
+    "SOFT": [
+     0.168,
+     0.063
+    ]
+   }
+  },
+  "Mean baseline": {
+   "MAE": 0.7500037818207351,
+   "RMSE": 0.9825716283771951,
+   "R2": -0.8480527081450013,
+   "Bias": -0.6656078966363137,
+   "RateMAE": 0.08138515720582526,
+   "stints": 132,
+   "rates": {
+    "HARD": [
+     0.055,
+     -0.0
+    ],
+    "MEDIUM": [
+     0.108,
+     -0.0
+    ],
+    "SOFT": [
+     0.168,
+     -0.0
+    ]
+   }
+  },
+  "NEW: A  original recipe (refit)": {
+   "MAE": 0.596236197984448,
+   "RMSE": 0.7913293316713408,
+   "R2": -0.19867222283354624,
+   "Bias": -0.4770801254408673,
+   "RateMAE": 0.04188668981846862,
+   "stints": 132,
+   "rates": {
+    "HARD": [
+     0.055,
+     0.031
+    ],
+    "MEDIUM": [
+     0.108,
+     0.059
+    ],
+    "SOFT": [
+     0.168,
+     0.047
+    ]
+   }
+  }
+ }
+}

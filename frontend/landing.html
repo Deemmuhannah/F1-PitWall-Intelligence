@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F1 Pit Wall Intelligence · AI race strategy</title>
+  <meta name="description" content="AI race-strategy platform for Formula 1: LightGBM tyre degradation, XGBoost lap times and a genetic-algorithm pit-stop optimiser, in a pit-wall race simulation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="/static/theme.js?v=1.0"></script>
+  <link rel="stylesheet" href="/static/landing.css?v=4.1">
+</head>
+<body>
+<header class="lp-top">
+  <a class="lp-brand" href="/"><span class="lp-mark" aria-hidden="true"></span>F1 PIT WALL <b>INTELLIGENCE</b></a>
+  <nav class="lp-nav">
+    <a href="#how">How it works</a>
+    <a href="#circuits">Circuits</a>
+    <a class="lp-btn small" href="/dashboard">Enter the pit wall</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ======================================================= HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="hero-circuit" viewBox="0 0 1600 900" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <path class="circuit-line" d="M180 640 C 150 520 230 430 360 420 L 620 400 C 700 395 720 330 790 300 L 1010 210 C 1110 170 1260 190 1330 260 C 1400 330 1390 430 1300 470 L 1120 545 C 1060 570 1060 630 1110 660 L 1250 740 C 1290 770 1260 830 1200 830 L 330 830 C 240 830 200 740 180 640 Z"/>
+      <path class="circuit-line glow" d="M180 640 C 150 520 230 430 360 420 L 620 400 C 700 395 720 330 790 300 L 1010 210 C 1110 170 1260 190 1330 260 C 1400 330 1390 430 1300 470 L 1120 545 C 1060 570 1060 630 1110 660 L 1250 740 C 1290 770 1260 830 1200 830 L 330 830 C 240 830 200 740 180 640 Z"/>
+    </svg>
+
+    <div class="hero-copy">
+      <p class="hero-kicker"><span class="dot"></span>Race simulation on historical FastF1 data · 2023–2025</p>
+      <h1 id="hero-title">Box, box.</h1>
+      <p class="hero-lede">An AI pit wall for Formula 1 race strategy. LightGBM estimates tyre-related pace loss, XGBoost predicts lap times,
+        and a genetic algorithm searches every pit-stop plan, then calls the stop, lap by lap.</p>
+      <div class="hero-ctas">
+        <a class="lp-btn" href="/dashboard">Enter the pit wall</a>
+        <a class="lp-btn ghost" href="#how">How the models work</a>
+      </div>
+    </div>
+
+    <div class="hero-readout" aria-label="Recommended strategy from the optimiser">
+      <div class="ro-row"><span id="ro-label">Recommended strategy</span><b id="ro-strategy">—</b></div>
+      <div class="ro-row"><span>Estimated race time</span><b id="ro-time" class="mono">—</b></div>
+      <div class="ro-call"><i></i><span>PIT NOW</span><small id="ro-lap">loading…</small></div>
+    </div>
+
+    <!-- original F1 car illustration (no real team livery) -->
+    <div class="car-stage">
+      <div class="speedlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <svg class="car" viewBox="0 0 1400 420" role="img" aria-label="Formula 1 car, side view">
+        <defs>
+          <linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4d535d"/>
+            <stop offset=".35" stop-color="#1b1e24"/>
+            <stop offset="1" stop-color="#08090b"/>
+          </linearGradient>
+          <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff3b30"/>
+            <stop offset=".55" stop-color="#d10a00"/>
+            <stop offset="1" stop-color="#7a0600"/>
+          </linearGradient>
+          <linearGradient id="g-sheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="g-tyre" cx=".5" cy=".5" r=".5">
+            <stop offset=".62" stop-color="#1c1d20"/>
+            <stop offset=".9" stop-color="#0c0c0e"/>
+            <stop offset="1" stop-color="#050506"/>
+          </radialGradient>
+          <radialGradient id="g-cover" cx=".38" cy=".32" r=".8">
+            <stop offset="0" stop-color="#4a505a"/>
+            <stop offset="1" stop-color="#121418"/>
+          </radialGradient>
+          <linearGradient id="g-helmet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#9aa1ab"/>
+          </linearGradient>
+          <radialGradient id="g-spot" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#e8ecf4" stop-opacity=".22"/>
+            <stop offset=".55" stop-color="#e8ecf4" stop-opacity=".06"/>
+            <stop offset="1" stop-color="#e8ecf4" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="g-refl" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <mask id="m-refl"><rect x="0" y="360" width="1400" height="160" fill="url(#g-refl)"/></mask>
+          <filter id="f-shadow" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+          <clipPath id="clip-body"><path d="M262 300 L282 248 Q300 232 360 226 L520 214 Q560 168 600 152 L622 150 Q640 152 646 172 L660 200 L740 214 L790 226 Q900 238 1010 262 L1180 300 Q1240 314 1262 330 L1262 342 L980 342 L900 336 L420 340 L300 336 Z"/></clipPath>
+        </defs>
+
+        <ellipse cx="720" cy="362" rx="720" ry="70" fill="url(#g-spot)"/>
+        <ellipse cx="720" cy="372" rx="600" ry="16" fill="#000" opacity=".75" filter="url(#f-shadow)"/>
+        <g id="car-body">
+
+        <!-- rear wing -->
+        <g class="rear-wing">
+          <path d="M150 118 L262 108 L266 128 L152 140 Z" fill="url(#g-body)"/>
+          <path d="M156 146 L262 134 L264 150 L158 160 Z" fill="#14161a"/>
+          <path d="M150 118 L262 108 L263 112 L151 122 Z" fill="#e10600"/>
+          <path d="M140 110 L176 106 L190 300 L160 312 Z" fill="url(#g-body)"/>
+          <path d="M140 110 L176 106 L178 126 L142 130 Z" fill="#e10600"/>
+          <path d="M210 150 L228 150 L262 262 L246 266 Z" fill="#101215"/>
+          <path d="M176 250 L262 244 L264 258 L180 266 Z" fill="#1d2026"/>
+        </g>
+
+        <!-- floor + diffuser -->
+        <path d="M188 330 L300 326 L420 336 L980 340 L1240 346 L1240 352 L980 350 L420 348 L290 346 L196 344 Z" fill="#0b0c0e"/>
+        <path d="M420 348 L980 350" stroke="#e10600" stroke-width="2.5"/>
+
+        <!-- body -->
+        <g clip-path="url(#clip-body)">
+          <rect x="250" y="140" width="1030" height="220" fill="url(#g-body)"/>
+          <!-- red livery sweep -->
+          <path d="M430 268 Q600 250 760 252 L1010 262 Q1120 282 1262 330 L1262 342 L1120 318 Q980 290 760 290 Q600 292 430 304 Z" fill="url(#g-red)"/>
+          <path d="M430 304 Q600 292 760 290 Q980 290 1120 318 L1262 342" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
+          <!-- sidepod shoulder highlight -->
+          <path d="M440 236 Q600 222 780 232" fill="none" stroke="#5b616c" stroke-width="3" opacity=".8"/>
+          <!-- sheen sweep -->
+          <rect class="sheen" x="-200" y="140" width="220" height="220" fill="url(#g-sheen)" transform="skewX(-22)" opacity=".35"/>
+        </g>
+        <!-- sidepod inlet -->
+        <path d="M770 236 L800 240 L796 286 L768 288 Z" fill="#050607"/>
+        <!-- engine cover top edge light -->
+        <path d="M282 248 Q300 232 360 226 L520 214 Q560 168 600 152" fill="none" stroke="#d9dee6" stroke-width="2.2" opacity=".75"/>
+        <path d="M790 226 Q900 238 1010 262 L1180 300 Q1240 314 1262 330" fill="none" stroke="#e6eaf0" stroke-width="2.2" opacity=".75"/>
+        <!-- number + brand on the sidepod -->
+        <text x="560" y="286" class="car-num">07</text>
+        <text x="878" y="282" class="car-brand">PIT WALL</text>
+
+        <!-- airbox / roll hoop -->
+        <path d="M560 168 Q590 140 626 138 L640 140 L644 168 L600 172 Z" fill="#0c0d10"/>
+        <path d="M590 150 L630 146" stroke="#e10600" stroke-width="3"/>
+
+        <!-- driver helmet -->
+        <g class="helmet">
+          <circle cx="690" cy="192" r="25" fill="url(#g-helmet)"/>
+          <path d="M680 182 Q700 176 714 186 L714 196 Q700 194 684 196 Z" fill="#0c0d10"/>
+          <path d="M666 200 Q690 214 714 204" fill="none" stroke="#e10600" stroke-width="4"/>
+        </g>
+        <!-- halo -->
+        <path d="M640 176 Q660 150 712 160 Q744 166 760 206 L772 228" fill="none" stroke="#2a2e35" stroke-width="10" stroke-linecap="round"/>
+        <path d="M640 176 Q660 150 712 160 Q744 166 760 206" fill="none" stroke="#6b717c" stroke-width="2.5" opacity=".7"/>
+        <!-- mirror -->
+        <path d="M770 206 L808 202 L810 214 L774 218 Z" fill="#14161a"/>
+        <path d="M782 216 L790 236" stroke="#14161a" stroke-width="4"/>
+
+        <!-- suspension -->
+        <g stroke="#0d0e11" stroke-width="5" stroke-linecap="round">
+          <path d="M930 262 L1060 300"/><path d="M960 300 L1060 312"/>
+          <path d="M440 250 L350 296"/><path d="M430 318 L350 310"/>
+        </g>
+
+        <!-- front wing -->
+        <g class="front-wing">
+          <path d="M1160 330 L1330 336 L1336 350 L1150 346 Z" fill="#111317"/>
+          <path d="M1180 318 L1320 322 L1324 332 L1176 330 Z" fill="#e10600"/>
+          <path d="M1198 306 L1312 310 L1314 318 L1196 318 Z" fill="#1d2026"/>
+          <path d="M1310 286 L1346 286 L1350 354 L1316 354 Z" fill="url(#g-body)"/>
+          <path d="M1310 286 L1346 286 L1346 294 L1310 294 Z" fill="#e10600"/>
+        </g>
+
+        <!-- wheels -->
+        <g class="wheel" transform="translate(350 300)">
+          <circle r="70" fill="url(#g-tyre)"/>
+          <circle r="57" fill="none" stroke="#ffd12e" stroke-width="3.5"/>
+          <g class="spin">
+            <circle r="40" fill="url(#g-cover)"/>
+            <path d="M0 -40 L0 40 M-40 0 L40 0 M-28 -28 L28 28 M-28 28 L28 -28" stroke="#2a2e35" stroke-width="3"/>
+            <path d="M-50 -14 A52 52 0 0 1 -30 -44" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>
+            <path d="M50 14 A52 52 0 0 1 30 44" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>
+          </g>
+          <circle r="9" fill="#e10600"/>
+        </g>
+        <g class="wheel" transform="translate(1060 304)">
+          <circle r="66" fill="url(#g-tyre)"/>
+          <circle r="53" fill="none" stroke="#ffd12e" stroke-width="3.5"/>
+          <g class="spin">
+            <circle r="37" fill="url(#g-cover)"/>
+            <path d="M0 -37 L0 37 M-37 0 L37 0 M-26 -26 L26 26 M-26 26 L26 -26" stroke="#2a2e35" stroke-width="3"/>
+            <path d="M-47 -13 A49 49 0 0 1 -28 -41" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>
+            <path d="M47 13 A49 49 0 0 1 28 41" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>
+          </g>
+          <circle r="8" fill="#e10600"/>
+        </g>
+              </g>
+        <use href="#car-body" transform="translate(0 724) scale(1 -1)" mask="url(#m-refl)" opacity=".5"/>
+      </svg>
+      <div class="kerb" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= CIRCUITS (live from the API) -->
+  <section class="lp-section" id="circuits" aria-labelledby="circ-title">
+    <div class="sec-head">
+      <h2 id="circ-title">Recommended strategies</h2>
+      <p>From the genetic algorithm with LightGBM + X1, as recorded in the Objective 3 notebook (seed 42, 2023 inputs, 20 s pit loss). Loaded from the backend.</p>
+    </div>
+    <div class="circuits" id="lp-circuits">
+      <div class="circ loading">Loading results from the models…</div>
+    </div>
+  </section>
+
+  <!-- ======================================================= HOW IT WORKS (a real sequence) -->
+  <section class="lp-section" id="how" aria-labelledby="how-title">
+    <div class="sec-head">
+      <h2 id="how-title">From tyre pace loss to a pit call</h2>
+      <p>Three models, one decision. Each step feeds the next.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="step-n">01</span><h3>Tyre pace loss</h3><p>LightGBM predicts how many seconds a tyre loses with every lap of age, per compound and circuit.</p><span class="step-tag">Objective 1 · LightGBM</span></li>
+      <li><span class="step-n">02</span><h3>Lap time</h3><p>X1, a monotonic XGBoost, predicts the base lap time from lap number, compound, weather and team pace.</p><span class="step-tag">Objective 2 · XGBoost</span></li>
+      <li><span class="step-n">03</span><h3>Strategy search</h3><p>A genetic algorithm evolves pit-stop plans over 50 generations and keeps the fastest estimated race.</p><span class="step-tag">Objective 3 · Genetic Algorithm</span></li>
+      <li><span class="step-n">04</span><h3>Pit call</h3><p>The race simulation runs lap by lap and raises PIT NOW when the car reaches the optimiser's pit lap.</p><span class="step-tag">Pit wall</span></li>
+    </ol>
+    <div class="lp-final">
+      <a class="lp-btn" href="/dashboard">Enter the pit wall</a>
+      <span>Race simulation on historical FastF1 data (2023–2025). Not connected to a live race.</span>
+    </div>
+  </section>
+</main>
+
+<footer class="lp-foot">F1 Pit Wall Intelligence · senior graduation project · Jeddah, Silverstone and Abu Dhabi · Formula 1 is a trademark of its owners; this project is not affiliated with Formula 1.</footer>
+
+<script src="/static/landing.js?v=4.0"></script>
+</body>
+</html>

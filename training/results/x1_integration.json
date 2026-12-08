@@ -1,0 +1,704 @@
+{
+ "source": {
+  "model": "Objective2_LapTime_XGBoost_X1_FINAL.ipynb \u00a717 (F1_LapTime_X1_Model.zip)",
+  "ga_results": "Objective3_GA_Strategy_LightGBM_X1_FINAL.ipynb \u00a717 (F1_PitWall_Final_GA_X1_Outputs.zip)",
+  "specification_checks": {
+   "same_feature_state_as_dashboard_training_data": true,
+   "hyperparameters_original_plus_monotone_only": true,
+   "notebook_metadata_version_X1": true,
+   "trained_on_3675_dev_laps": true
+  }
+ },
+ "transfer_score": {
+  "original_config": 0.6563225918858384,
+  "X1": 0.6637710838888277,
+  "tolerance": 0.03,
+  "difference": 0.007448492002989249,
+  "source": "Objective 2 notebook \u00a717.2"
+ },
+ "original_tyre_age_violations_in_200_rows": 174,
+ "agreement_with_original_on_dev": {
+  "mean_abs_diff_s": 0.02819107626571136,
+  "corr": 0.9996340853315574
+ },
+ "sanity_checks": {
+  "no_abu_dhabi_in_training": true,
+  "same_features_as_original": true,
+  "no_target_derived_features": true,
+  "transfer_within_tolerance": true,
+  "monotone_tyre_age_all_1000_rows": true,
+  "monotone_lap_number_all_1000_rows": true,
+  "predictions_finite": true,
+  "predictions_plausible_0_to_20s_above_pole": true,
+  "deterministic": true,
+  "pressure_warning_still_raised_for_abu_dhabi": true,
+  "predict_lap_and_predict_stint_work": true
+ },
+ "abu_dhabi": {
+  "original": {
+   "MAE": 0.8569981864264044,
+   "RMSE": 1.102888381615699,
+   "R2": -0.1025353249937031,
+   "Bias": -0.6555815887728378
+  },
+  "X1": {
+   "MAE": 0.8483290094693107,
+   "RMSE": 1.0932838554987638,
+   "R2": -0.0834160363991916,
+   "Bias": -0.6474201417655943
+  }
+ },
+ "dev_2025_in_sample": {
+  "original": {
+   "MAE": 0.4822210790754982,
+   "RMSE": 0.7381243544345363,
+   "R2": 0.7785268359514579,
+   "Bias": -0.0955606429889761
+  },
+  "X1": {
+   "MAE": 0.47989681669813455,
+   "RMSE": 0.7378814409511071,
+   "R2": 0.778672583656339,
+   "Bias": -0.10289985945430039
+  }
+ },
+ "three_circuit": [
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Strategy": "MEDIUM19 -> HARD31",
+   "Stops": 1,
+   "EstimatedRaceTime": 4794.556866013015,
+   "InitialBest": 4795.932656837558,
+   "Improvement": 1.375790824543401,
+   "Source": "GA notebook \u00a76.37-6.49 / \u00a717.4"
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Strategy": "MEDIUM20 -> HARD30",
+   "Stops": 1,
+   "EstimatedRaceTime": 4792.914732511158,
+   "InitialBest": 4794.028201652622,
+   "Improvement": 1.1134691414636109,
+   "Source": "GA notebook \u00a76.37-6.49 / \u00a717.4"
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Strategy": "MEDIUM19 -> HARD33",
+   "Stops": 1,
+   "EstimatedRaceTime": 4860.419338974488,
+   "InitialBest": 4860.681004546304,
+   "Improvement": 0.261665571816593,
+   "Source": "GA notebook \u00a76.37-6.49 / \u00a717.4"
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Strategy": "MEDIUM22 -> HARD30",
+   "Stops": 1,
+   "EstimatedRaceTime": 4860.670935339332,
+   "InitialBest": 4860.951482318063,
+   "Improvement": 0.2805469787317634,
+   "Source": "GA notebook \u00a76.37-6.49 / \u00a717.4"
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Strategy": "SOFT23 -> HARD35",
+   "Stops": 1,
+   "EstimatedRaceTime": 5289.955113769588,
+   "InitialBest": 5289.985972773673,
+   "Improvement": 0.03085900408495945,
+   "Source": "GA notebook \u00a76.37-6.49 / \u00a717.4"
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Strategy": "SOFT23 -> HARD35",
+   "Stops": 1,
+   "EstimatedRaceTime": 5286.42828309637,
+   "InitialBest": 5286.459142100455,
+   "Improvement": 0.03085900408495945,
+   "Source": "GA notebook \u00a76.37-6.49 / \u00a717.4"
+  }
+ ],
+ "three_circuit_engine": [
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Strategy": "MEDIUM19 -> HARD31",
+   "Stops": 1,
+   "EstimatedRaceTime": 4794.556866013015,
+   "InitialBest": 4795.932656837558,
+   "Improvement": 1.375790824543401
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Strategy": "MEDIUM20 -> HARD30",
+   "Stops": 1,
+   "EstimatedRaceTime": 4792.914732511158,
+   "InitialBest": 4794.028201652622,
+   "Improvement": 1.1134691414636109
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Strategy": "MEDIUM19 -> HARD33",
+   "Stops": 1,
+   "EstimatedRaceTime": 4860.419338974488,
+   "InitialBest": 4860.681004546304,
+   "Improvement": 0.261665571816593
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Strategy": "MEDIUM22 -> HARD30",
+   "Stops": 1,
+   "EstimatedRaceTime": 4860.670935339332,
+   "InitialBest": 4860.951482318063,
+   "Improvement": 0.2805469787317634
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Strategy": "SOFT23 -> HARD35",
+   "Stops": 1,
+   "EstimatedRaceTime": 5289.955113769588,
+   "InitialBest": 5289.985972773673,
+   "Improvement": 0.03085900408495945
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Strategy": "SOFT23 -> HARD35",
+   "Stops": 1,
+   "EstimatedRaceTime": 5286.42828309637,
+   "InitialBest": 5286.459142100455,
+   "Improvement": 0.03085900408495945
+  }
+ ],
+ "five_seed": [
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Seed": 11,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4794.556866013015
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Seed": 23,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4794.556866013015
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Seed": 37,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4794.556866013015
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Seed": 51,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4794.556866013015
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Seed": 73,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4794.556866013015
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Seed": 11,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4792.610766254867
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Seed": 23,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4792.610766254867
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Seed": 37,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4792.610766254867
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Seed": 51,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4792.610766254867
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Seed": 73,
+   "Strategy": "MEDIUM19 -> HARD31",
+   "BestTime": 4792.610766254867
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Seed": 11,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.254635828678
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Seed": 23,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.254635828678
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Seed": 37,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.254635828678
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Seed": 51,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.254635828678
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Seed": 73,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.254635828678
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Seed": 11,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.531773108189
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Seed": 23,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.531773108189
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Seed": 37,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.531773108189
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Seed": 51,
+   "Strategy": "MEDIUM21 -> HARD31",
+   "BestTime": 4860.531773108189
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Seed": 73,
+   "Strategy": "MEDIUM22 -> HARD30",
+   "BestTime": 4860.670935339332
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Seed": 11,
+   "Strategy": "SOFT22 -> HARD36",
+   "BestTime": 5290.0005663820675
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Seed": 23,
+   "Strategy": "SOFT26 -> HARD32",
+   "BestTime": 5289.963078028147
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Seed": 37,
+   "Strategy": "SOFT26 -> HARD32",
+   "BestTime": 5289.963078028147
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Seed": 51,
+   "Strategy": "SOFT23 -> HARD35",
+   "BestTime": 5289.955113769588
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Seed": 73,
+   "Strategy": "SOFT23 -> HARD35",
+   "BestTime": 5289.955113769588
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Seed": 11,
+   "Strategy": "SOFT22 -> HARD36",
+   "BestTime": 5286.47373570885
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Seed": 23,
+   "Strategy": "SOFT26 -> HARD32",
+   "BestTime": 5286.436247354929
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Seed": 37,
+   "Strategy": "SOFT26 -> HARD32",
+   "BestTime": 5286.436247354929
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Seed": 51,
+   "Strategy": "SOFT27 -> HARD31",
+   "BestTime": 5286.459142100455
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Seed": 73,
+   "Strategy": "SOFT23 -> HARD35",
+   "BestTime": 5286.42828309637
+  }
+ ],
+ "five_seed_summary": [
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Runs": 5,
+   "Mean": 5286.446731123107,
+   "Std": 0.01899623969876026,
+   "Min": 5286.42828309637,
+   "Max": 5286.47373570885,
+   "DistinctStrategies": 4,
+   "OptimumTime": 5286.42828309637,
+   "RunsAtOptimum": 1
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Runs": 5,
+   "Mean": 5289.967389995507,
+   "Std": 0.01896885734465711,
+   "Min": 5289.955113769588,
+   "Max": 5290.0005663820675,
+   "DistinctStrategies": 3,
+   "OptimumTime": 5289.955113769588,
+   "RunsAtOptimum": 2
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Runs": 5,
+   "Mean": 4792.610766254867,
+   "Std": 0.0,
+   "Min": 4792.610766254867,
+   "Max": 4792.610766254867,
+   "DistinctStrategies": 1,
+   "OptimumTime": 4792.610766254867,
+   "RunsAtOptimum": 5
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Runs": 5,
+   "Mean": 4794.556866013015,
+   "Std": 0.0,
+   "Min": 4794.556866013015,
+   "Max": 4794.556866013015,
+   "DistinctStrategies": 1,
+   "OptimumTime": 4794.556866013015,
+   "RunsAtOptimum": 5
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Runs": 5,
+   "Mean": 4860.559605554417,
+   "Std": 0.062235241747214586,
+   "Min": 4860.531773108189,
+   "Max": 4860.670935339332,
+   "DistinctStrategies": 2,
+   "OptimumTime": 4860.531773108189,
+   "RunsAtOptimum": 4
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Runs": 5,
+   "Mean": 4860.254635828678,
+   "Std": 0.0,
+   "Min": 4860.254635828678,
+   "Max": 4860.254635828678,
+   "DistinctStrategies": 1,
+   "OptimumTime": 4860.254635828678,
+   "RunsAtOptimum": 5
+  }
+ ],
+ "exhaustive": [
+  {
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Optimum(1-2 stops)": "MEDIUM19 -> HARD31",
+   "OptimumTime": 4794.556866013015,
+   "Searched": 14830
+  },
+  {
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Optimum(1-2 stops)": "MEDIUM19 -> HARD31",
+   "OptimumTime": 4792.610766254867,
+   "Searched": 14830
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Optimum(1-2 stops)": "MEDIUM21 -> HARD31",
+   "OptimumTime": 4860.254635828678,
+   "Searched": 15994
+  },
+  {
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Optimum(1-2 stops)": "MEDIUM21 -> HARD31",
+   "OptimumTime": 4860.531773108189,
+   "Searched": 15994
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Optimum(1-2 stops)": "SOFT23 -> HARD35",
+   "OptimumTime": 5289.955113769588,
+   "Searched": 18766
+  },
+  {
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Optimum(1-2 stops)": "SOFT23 -> HARD35",
+   "OptimumTime": 5286.42828309637,
+   "Searched": 18766
+  }
+ ],
+ "double_counting": {
+  "Jeddah": {
+   "xgb_inputs_all_tyre_age_1": true,
+   "hybrid_minus_xgb_age1_equals_lgbm_increment": true,
+   "lgbm_increment_zero_at_age1": true,
+   "xgb_tyre_age_effect_excluded_s": 1920.81694393158
+  },
+  "Silverstone": {
+   "xgb_inputs_all_tyre_age_1": true,
+   "hybrid_minus_xgb_age1_equals_lgbm_increment": true,
+   "lgbm_increment_zero_at_age1": true,
+   "xgb_tyre_age_effect_excluded_s": 1874.8307951927186
+  },
+  "Abu Dhabi": {
+   "xgb_inputs_all_tyre_age_1": true,
+   "hybrid_minus_xgb_age1_equals_lgbm_increment": true,
+   "lgbm_increment_zero_at_age1": true,
+   "xgb_tyre_age_effect_excluded_s": 1827.8912576675411
+  }
+ },
+ "engine_vs_notebook": [
+  {
+   "Run": "three-circuit seed 42",
+   "Circuit": "Jeddah",
+   "Model": "original",
+   "Notebook": "MEDIUM19 -> HARD31 4794.557",
+   "Engine": "MEDIUM19 -> HARD31 4794.557",
+   "Match": 1.0
+  },
+  {
+   "Run": "three-circuit seed 42",
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Notebook": "MEDIUM20 -> HARD30 4792.915",
+   "Engine": "MEDIUM20 -> HARD30 4792.915",
+   "Match": 1.0
+  },
+  {
+   "Run": "three-circuit seed 42",
+   "Circuit": "Silverstone",
+   "Model": "original",
+   "Notebook": "MEDIUM19 -> HARD33 4860.419",
+   "Engine": "MEDIUM19 -> HARD33 4860.419",
+   "Match": 1.0
+  },
+  {
+   "Run": "three-circuit seed 42",
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Notebook": "MEDIUM22 -> HARD30 4860.671",
+   "Engine": "MEDIUM22 -> HARD30 4860.671",
+   "Match": 1.0
+  },
+  {
+   "Run": "three-circuit seed 42",
+   "Circuit": "Abu Dhabi",
+   "Model": "original",
+   "Notebook": "SOFT23 -> HARD35 5289.955",
+   "Engine": "SOFT23 -> HARD35 5289.955",
+   "Match": 1.0
+  },
+  {
+   "Run": "three-circuit seed 42",
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Notebook": "SOFT23 -> HARD35 5286.428",
+   "Engine": "SOFT23 -> HARD35 5286.428",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 11",
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Notebook": "MEDIUM19 -> HARD31 4792.6108",
+   "Engine": "MEDIUM19 -> HARD31 4792.6108",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 23",
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Notebook": "MEDIUM19 -> HARD31 4792.6108",
+   "Engine": "MEDIUM19 -> HARD31 4792.6108",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 37",
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Notebook": "MEDIUM19 -> HARD31 4792.6108",
+   "Engine": "MEDIUM19 -> HARD31 4792.6108",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 51",
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Notebook": "MEDIUM19 -> HARD31 4792.6108",
+   "Engine": "MEDIUM19 -> HARD31 4792.6108",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 73",
+   "Circuit": "Jeddah",
+   "Model": "X1",
+   "Notebook": "MEDIUM19 -> HARD31 4792.6108",
+   "Engine": "MEDIUM19 -> HARD31 4792.6108",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 11",
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Notebook": "MEDIUM21 -> HARD31 4860.5318",
+   "Engine": "MEDIUM21 -> HARD31 4860.5318",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 23",
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Notebook": "MEDIUM21 -> HARD31 4860.5318",
+   "Engine": "MEDIUM21 -> HARD31 4860.5318",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 37",
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Notebook": "MEDIUM21 -> HARD31 4860.5318",
+   "Engine": "MEDIUM21 -> HARD31 4860.5318",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 51",
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Notebook": "MEDIUM21 -> HARD31 4860.5318",
+   "Engine": "MEDIUM21 -> HARD31 4860.5318",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 73",
+   "Circuit": "Silverstone",
+   "Model": "X1",
+   "Notebook": "MEDIUM22 -> HARD30 4860.6709",
+   "Engine": "MEDIUM22 -> HARD30 4860.6709",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 11",
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Notebook": "SOFT22 -> HARD36 5286.4737",
+   "Engine": "SOFT22 -> HARD36 5286.4737",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 23",
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Notebook": "SOFT26 -> HARD32 5286.4362",
+   "Engine": "SOFT26 -> HARD32 5286.4362",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 37",
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Notebook": "SOFT26 -> HARD32 5286.4362",
+   "Engine": "SOFT26 -> HARD32 5286.4362",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 51",
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Notebook": "SOFT27 -> HARD31 5286.4591",
+   "Engine": "SOFT27 -> HARD31 5286.4591",
+   "Match": 1.0
+  },
+  {
+   "Run": "five-seed 73",
+   "Circuit": "Abu Dhabi",
+   "Model": "X1",
+   "Notebook": "SOFT23 -> HARD35 5286.4283",
+   "Engine": "SOFT23 -> HARD35 5286.4283",
+   "Match": 1.0
+  }
+ ],
+ "engine_matches_notebook": true
+}

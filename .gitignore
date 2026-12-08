@@ -1,0 +1,23 @@
+# Code and website only. Report, presentation and working files stay out of the repository.
+
+# Local environment and tools
+.venv/
+.claude/
+.vercel/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Not code
+backups/
+Overleaf_Sections/
+docs/
+presentation/
+model_comparison/
+*.pdf
+*.pptx
+
+# Secrets (none in the project; kept out just in case)
+.env
+.env.*

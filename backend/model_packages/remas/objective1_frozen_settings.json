@@ -1,0 +1,40 @@
+{
+  "DRY": [
+    "SOFT",
+    "MEDIUM",
+    "HARD"
+  ],
+  "MIXED_RACES": [
+    [
+      "British_Grand_Prix",
+      2024
+    ],
+    [
+      "British_Grand_Prix",
+      2025
+    ]
+  ],
+  "RACE_START_LAPS": 2,
+  "RESTART_GREEN_LAPS": 2,
+  "SC_VSC_CODES": "467",
+  "OUTLIER_PCT": 1.04,
+  "MIN_STINT_LAPS": 8,
+  "MAX_EXTRAPOLATION": 8,
+  "SLOPE_RANGE": [
+    -0.1,
+    0.5
+  ],
+  "MAX_RESID": 1.0,
+  "PACE_CORR": 0.06131389293452161,
+  "STINT_KEY": [
+    "Year",
+    "GrandPrix",
+    "Driver",
+    "Stint"
+  ],
+  "HOLDOUT_GP": "Abu_Dhabi_Grand_Prix",
+  "DEV_GPS": [
+    "Saudi_Arabian_Grand_Prix",
+    "British_Grand_Prix"
+  ]
+}

@@ -1,0 +1,16 @@
+# Model runtimes pinned to the versions the exported packages were built with
+# (see the GA notebook, section 2: "%pip install lightgbm==4.6.0 xgboost==3.4.1").
+lightgbm==4.6.0
+# Same XGBoost library and version; on Linux servers the CPU-only build is used (no GPU code, 5 MB vs ~300 MB).
+xgboost==3.4.1; sys_platform == "win32" or sys_platform == "darwin"
+xgboost-cpu==3.4.1; sys_platform == "linux"
+# Versions the dashboard was tested with
+scikit-learn==1.9.1
+scipy==1.18.1
+pandas==3.1.1
+numpy==2.5.5
+joblib==1.6.0
+# API server
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn[standard]==0.54.0

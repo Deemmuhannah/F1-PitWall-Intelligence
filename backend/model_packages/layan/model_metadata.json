@@ -1,0 +1,44 @@
+{
+  "project": "F1 Pit Wall Intelligence Platform",
+  "objective": "Lap-Time Prediction",
+  "algorithm": "XGBoost",
+  "created_utc": "2026-11-18T10:41:28.502231+00:00",
+  "xgboost_version": "3.4.1",
+  "target": "delta",
+  "scope": "dry",
+  "team_mode": "qgap",
+  "features": [
+    "TyreLife",
+    "LapNumber",
+    "Weather_AirTemp",
+    "Weather_TrackTemp",
+    "Weather_Humidity",
+    "Weather_Pressure",
+    "Weather_WindSpeed",
+    "C_SOFT",
+    "C_MEDIUM",
+    "C_HARD",
+    "TeamQGap"
+  ],
+  "number_of_features": 11,
+  "training_circuits": [
+    "Saudi_Arabian_Grand_Prix",
+    "British_Grand_Prix"
+  ],
+  "training_years": [
+    2023,
+    2024,
+    2025
+  ],
+  "historical_holdout": "Abu_Dhabi_Grand_Prix",
+  "historical_test_mae_seconds": 0.857,
+  "development_transfer_mae_seconds": 0.6563,
+  "ga_readiness": "NOT VALIDATED",
+  "limitations": [
+    "Dry-lap prediction only",
+    "Weak tyre-age sensitivity",
+    "Weak tyre-compound sensitivity",
+    "Not validated for reliable pit-stop optimization",
+    "Future weather inputs require forecasts or scenarios"
+  ]
+}

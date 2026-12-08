@@ -1,0 +1,7 @@
+.venv
+.claude
+**/__pycache__
+.pytest_cache
+*.zip
+start.bat
+start.ps1
