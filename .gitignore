@@ -21,3 +21,6 @@ model_comparison/
 # Secrets (none in the project; kept out just in case)
 .env
 .env.*
+
+# Builds the submission ZIP; kept locally only
+tests/build_package.py
