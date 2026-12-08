@@ -26,3 +26,5 @@ model_comparison/
 tests/build_package.py
 # Draws the report's Chapter 2 figures; kept locally only
 training/make_ch2_figures.py
+training/build_final_notebooks.py
+training/audit_phase1_numbers.json
