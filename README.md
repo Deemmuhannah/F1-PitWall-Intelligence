@@ -72,7 +72,7 @@ Then open http://localhost:7860.
 ## Tests
 
 ```bash
-pip install -r requirements-dev.txt
+pip install httpx nbformat nbconvert ipykernel matplotlib
 python tests/test_platform.py
 python tests/verify_consistency.py
 python tests/live_check.py

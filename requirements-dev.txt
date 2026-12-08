@@ -1,7 +1,0 @@
-# Extra packages for the test suite and the notebook (not needed to run the dashboard)
--r requirements.txt
-httpx          # FastAPI TestClient (tests/test_platform.py)
-nbformat
-nbconvert
-ipykernel
-matplotlib
