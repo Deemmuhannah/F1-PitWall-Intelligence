@@ -109,3 +109,9 @@ python tests/live_check.py
 | `POST /api/pace/lap`, `POST /api/pace/stint` | Lap-time predictions (X1) |
 | `POST /api/strategy/evaluate` | Race time for user-built strategies |
 | `POST /api/strategy/optimise` | Best strategy from the genetic algorithm |
+
+## License
+
+© 2026 Deem Almuhanna. All rights reserved.
+
+This code is shared for viewing only. You may not copy, modify, distribute or sell it without written permission.
